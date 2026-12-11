@@ -13,6 +13,8 @@ class Ubutil(CMakePackage):
     license("Apache-2.0")
 
     version("develop", branch="develop")
+    version("11.00.00", sha256="b912c06dbad095c2a6c4eb9eaeb34bd80b26d64b3343aacd4cd043cb6fafeb57")
+    version("10.28.00", sha256="6868c938faf042a224a36caaad49930c0582deeedc7d5e6f05ea2a6f56c47179")
     version("10.24.00", sha256="a882bd7b57eaf38438c80d9a5abdff0cec7073905d34962048028a4a6a006c6e")
     version("10.21.02", sha256="aa53f8fc3950d3321fc100c7a59027e4f206b75fc66acbab8393bca6d6ba1e0a")
     version("10.20.07", sha256="836a1afd2536087153a9027257f4aa08d3fd0526c4f3efe061d18ab8f16244c5") 
@@ -51,6 +53,20 @@ class Ubutil(CMakePackage):
     def url_for_version(self, version):
         return f"https://github.com/uboone/ubutil/archive/refs/tags/v{str(version).replace('.', '_')}.tar.gz"
 
+    def setup_build_environment(self, env):
+        print("Setting up ubutil build environment.", file=sys.stderr)
+        prefix = Prefix(self.build_directory)
+        env.prepend_path("PATH", os.path.join(prefix, "bin"))
+        env.prepend_path("PYTHONPATH", os.path.join(prefix, "bin"))
+        env.prepend_path("PYTHONPATH", os.path.join(prefix, "python"))
+        env.prepend_path("PYTHONPATH", os.path.join(prefix, "lib"))
+        env.prepend_path("CET_PLUGIN_PATH", os.path.join(prefix, "lib"))
+        env.prepend_path("LD_LIBRARY_PATH", os.path.join(prefix, "lib"))
+        env.set("UBUTIL_DIR", prefix)
+        env.set("JOBSUB_GROUP", "uboone")
+        env.set("GROUP", "uboone")
+        env.set("SAM_EXPERIMENT", "uboone")
+
     def setup_run_environment(self, env):
         print("Setting up ubutil run environment.", file=sys.stderr)
 
@@ -59,6 +75,8 @@ class Ubutil(CMakePackage):
         env.prepend_path("PYTHONPATH", os.path.join(self.prefix, "python"))
         env.prepend_path("PYTHONPATH", os.path.join(self.prefix, "lib"))
         env.prepend_path("CET_PLUGIN_PATH", os.path.join(self.prefix, "lib"))
+        env.prepend_path("LD_LIBRARY_PATH", os.path.join(self.prefix, "lib"))
+        env.set("UBUTIL_DIR", self.prefix)
         env.set("JOBSUB_GROUP", "uboone")
         env.set("GROUP", "uboone")
         env.set("SAM_EXPERIMENT", "uboone")

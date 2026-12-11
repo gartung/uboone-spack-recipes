@@ -13,6 +13,9 @@ class Ubraw(CMakePackage, FnalGithubPackage):
     license("Apache-2.0")
 
     version("develop", branch="develop")
+    version("11.00.00", sha256="59c0a91bdb3b4582f1343505228f20afb71db4211fe4616d7155b0becabf5c2a")
+    version("10.30.00", sha256="3f59fa0fdbd9d6b107c53d38f5273b3a00a404214f1e98b5314145cce9481b52")
+    version("10.27.00", sha256="5f0e53e89aa8a846f42ba5fc3cf6244b55b3d3829d9ea26460800d55961d7e12")
     version("10.26.00", sha256="dfae01e66bb88930946800a77aa920316cbc0b252c5d794066df5394ff1c3304")
     version("10.24.00", sha256="71a51a98e2dd0101ba7303c9d8edb746a7aee2e60299538494f6e16d8d09bce3")
     version("10.22.00", sha256="e1b26e258d6bbd066d7a979809eb4947a8d2e08e7a47af9e5846c10d37bd8eeb")
@@ -43,7 +46,7 @@ class Ubraw(CMakePackage, FnalGithubPackage):
     depends_on("root", type=("build", "link", "run"))
     depends_on("sqlite", type=("build", "link", "run"))
     depends_on("ubcore", type=("build", "link", "run"))
-    depends_on("uboonedaq-datatypes@6.22.07", type=("build", "link", "run"))
+    depends_on("uboonedaq-datatypes", type=("build", "link", "run"))
 
     variant(
         "cxxstd",
@@ -69,10 +72,22 @@ class Ubraw(CMakePackage, FnalGithubPackage):
     def url_for_version(self, version):
         return f"https://github.com/uboone/ubraw/archive/refs/tags/v{str(version).replace('.', '_')}.tar.gz"
 
+    def setup_build_environment(self, env):
+        print("Setting up ubraw build environment.", file=sys.stderr)
+        prefix = Prefix(self.build_directory)
+        env.prepend_path("FHICL_FILE_PATH", os.path.join(prefix, "job"))
+        env.prepend_path("CET_PLUGIN_PATH", os.path.join(prefix, "lib"))
+        env.prepend_path("LD_LIBRARY_PATH", os.path.join(prefix, "lib"))
+        env.set("UBRAW_DIR", prefix)
+
+        env.prune_duplicate_paths("FHICL_FILE_PATH")
+
     def setup_run_environment(self, env):
         print("Setting up ubraw run environment.", file=sys.stderr)
 
         env.prepend_path("FHICL_FILE_PATH", os.path.join(self.prefix, "job"))
         env.prepend_path("CET_PLUGIN_PATH", os.path.join(self.prefix, "lib"))
+        env.prepend_path("LD_LIBRARY_PATH", os.path.join(self.prefix, "lib"))
+        env.set("UBRAW_DIR", self.prefix)
 
         env.prune_duplicate_paths("FHICL_FILE_PATH")
